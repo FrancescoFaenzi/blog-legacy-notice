@@ -201,14 +201,21 @@
   <script>
     (function () {
       const NEW_ORIGIN = "https://blog.faenzi.com";
-      const path = window.location.pathname || "/";
-      const safePath = path.startsWith("/") && !path.startsWith("//") && !path.includes("\\");
-      const isDeepLink = safePath && path !== "/" && path !== "/index.html" && path !== "/404.html";
+      const RENAMED_PATHS = {
+        "/explore-my-github/geminiapp-private-voyager": "/explore-my-github/geminiapp-voyager-with-privacy"
+      };
+
+      const rawPath = window.location.pathname || "/";
+      const safePath = rawPath.startsWith("/") && !rawPath.startsWith("//") && !rawPath.includes("\\");
+      const isDeepLink = safePath && rawPath !== "/" && rawPath !== "/index.html" && rawPath !== "/404.html";
 
       if (!isDeepLink) return;
 
+      const normalizedPath = rawPath.replace(/\/+$/, "") || "/";
+      const targetPath = RENAMED_PATHS[normalizedPath] || rawPath;
+
       try {
-        const candidate = new URL(path + window.location.search + window.location.hash, NEW_ORIGIN);
+        const candidate = new URL(targetPath + window.location.search + window.location.hash, NEW_ORIGIN);
         if (candidate.origin !== NEW_ORIGIN) return;
 
         const cta = document.getElementById("primary-cta");
@@ -218,7 +225,7 @@
 
         cta.href = candidate.href;
         cta.textContent = "Open the new URL →";
-        oldPath.textContent = candidate.pathname;
+        oldPath.textContent = normalizedPath;
         box.style.display = "block";
         homeLink.style.display = "inline-block";
       } catch (e) {
